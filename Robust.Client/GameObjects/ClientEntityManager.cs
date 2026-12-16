@@ -109,10 +109,7 @@ namespace Robust.Client.GameObjects
             // 3. Networked entity, which we predict by detaching to nullspace and letting state handling restore it.
             if (!_gameTiming.ApplyingState && !meta.NetEntity.IsClientSide())
             {
-                // A reliable PVS leave may have detached the entity after this predicted deletion was queued.
-                // The server state must not be turned into a predicted detachment, or prediction
-                // reset will immediately restore it to the map.
-                if (meta.EntityLifeStage < EntityLifeStage.Terminating && (meta.Flags & MetaDataFlags.Detached) == 0)
+                if (meta.EntityLifeStage < EntityLifeStage.Terminating)
                     PredictedDetachNetworkedEntity(uid, xform, meta);
 
                 return;
