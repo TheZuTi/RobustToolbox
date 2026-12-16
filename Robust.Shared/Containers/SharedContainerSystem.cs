@@ -1,5 +1,4 @@
 using System;
-using System.Buffers;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
@@ -618,42 +617,13 @@ public abstract partial class SharedContainerSystem
     /// </summary>
     public void CleanContainer(BaseContainer container)
     {
-        var count = container.ContainedEntities.Count;
-        if (count == 0)
-            return;
-
-        // All this to avoid .ToArray()
-        EntityUid[]? rented = null;
-        var ents = count <= 32
-            ? stackalloc EntityUid[count]
-            : (rented = ArrayPool<EntityUid>.Shared.Rent(count)).AsSpan(0, count);
-
-        for (var i = 0; i < count; i++)
+        foreach (var ent in container.ContainedEntities.ToArray())
         {
-            ents[i] = container.ContainedEntities[i];
-        }
+            if (Deleted(ent))
+                continue;
 
-        // If we're in a state then ignore this because the container state handler handles it.
-        var skipNetworked = _net.IsClient && _timing.ApplyingState;
-
-        try
-        {
-            foreach (var ent in ents)
-            {
-                if (!TryComp(ent, out MetaDataComponent? meta) || Deleted(ent, meta))
-                    continue;
-
-                if (skipNetworked && !meta.NetEntity.IsClientSide())
-                    continue;
-
-                Remove((ent, null, meta), container, force: true);
-                Del(ent);
-            }
-        }
-        finally
-        {
-            if (rented != null)
-                ArrayPool<EntityUid>.Shared.Return(rented);
+            Remove(ent, container, force: true);
+            Del(ent);
         }
     }
 

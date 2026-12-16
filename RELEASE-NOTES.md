@@ -47,7 +47,7 @@ END TEMPLATE-->
 
 ### Other
 
-* ContainerSystem.CleanContainer now skips deleting entities during state application.
+*None yet*
 
 ### Internal
 
