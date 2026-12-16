@@ -585,11 +585,10 @@ namespace Robust.Shared.GameObjects
     public readonly struct AnchorStateChangedEvent(
         EntityUid entity,
         TransformComponent transform,
-        bool detaching = false,
-        bool reanchoring = false)
+        bool detaching = false)
     {
         public readonly TransformComponent Transform = transform;
-        public readonly EntityUid Entity = entity;
+        public EntityUid Entity { get; } = entity;
         public bool Anchored => Transform.Anchored;
 
         /// <summary>
@@ -600,7 +599,11 @@ namespace Robust.Shared.GameObjects
         /// <summary>
         /// This unanchor is temporary and the entity will be re-anchored somewhere else.
         /// </summary>
-        public readonly bool Reanchoring = reanchoring;
+        /// <remarks>
+        /// DS14: players run the stock engine, where this does not exist. Content may only use it in server assemblies,
+        /// and existing public signatures must stay as they are.
+        /// </remarks>
+        public bool Reanchoring { get; init; }
     }
 
     /// <summary>

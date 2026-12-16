@@ -39,7 +39,7 @@ END TEMPLATE-->
 
 ### New features
 
-* Added Reanchoring field to AnchorStateChangedEvent. Also added Reanchor arg to Unanchor if you are manually re-anchoring entities.
+*None yet*
 
 ### Bugfixes
 
