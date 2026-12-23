@@ -241,6 +241,7 @@ namespace Robust.Shared.Network
 
                 var endPoint = connection.RemoteEndPoint;
                 var connect = await OnConnecting(endPoint, userData, type);
+                userData = connect.UserData;
                 if (connect.DenyReasonData is { } deny)
                 {
                     var denyMsg = $"Connect denied: {deny.Text}";

@@ -35,7 +35,7 @@ namespace Robust.Shared.Network
         public string? DenyReason => DenyReasonData?.Text;
         public NetDenyReason? DenyReasonData { get; private set; }
 
-        public NetUserData UserData { get; }
+        public NetUserData UserData { get; set; }
 
         /// <summary>
         /// The IP of the incoming connection.

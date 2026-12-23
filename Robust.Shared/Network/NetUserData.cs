@@ -14,7 +14,7 @@ namespace Robust.Shared.Network
         public NetUserId UserId { get; }
 
         [ViewVariables]
-        public string UserName { get; }
+        public string UserName { get; init; }
 
         [ViewVariables]
         public string? PatronTier { get; init; }
