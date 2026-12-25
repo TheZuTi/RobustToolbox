@@ -179,6 +179,14 @@ namespace Robust.Server.ViewVariables.Traits
 
             var member = _members[selector.Index];
 
+            // DS14-start: "Editable" is only a hint for the client UI, so the access has to be checked here.
+            if (!ViewVariablesUtility.TryGetViewVariablesAccess(member, out var access) || access != VVAccess.ReadWrite)
+            {
+                _logger.Warning($"{Session.PlayerUser} tried to modify read-only member {member.Name} of {Session.ObjectType}");
+                return false;
+            }
+            // DS14-end
+
             switch (member)
             {
                 case PropertyInfo propertyInfo:
