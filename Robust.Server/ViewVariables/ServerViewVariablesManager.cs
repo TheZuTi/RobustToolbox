@@ -85,6 +85,14 @@ namespace Robust.Server.ViewVariables
                 return;
             }
 
+            // DS14-start: The permission may have been revoked since the session was opened.
+            if (!CheckPermissions(message.MsgChannel, "vv"))
+            {
+                _closeSession(message.SessionId, true);
+                return;
+            }
+            // DS14-end
+
             try
             {
                 var value = message.Value;
@@ -126,6 +134,14 @@ namespace Robust.Server.ViewVariables
                 // TODO: logging?
                 return;
             }
+
+            // DS14-start: The permission may have been revoked since the session was opened.
+            if (!CheckPermissions(message.MsgChannel, "vv"))
+            {
+                _closeSession(message.SessionId, true);
+                return;
+            }
+            // DS14-end
 
             var blob = session.DataRequest(message.RequestMeta);
 

@@ -47,7 +47,46 @@ namespace Robust.UnitTesting.Server.ViewVariables
             Assert.That(group1.groupMembers[0].Name, Is.EqualTo("X"));
         }
 
+        // DS14-start
+        [Test]
+        public void ReadOnlyMembersCannotBeModified()
+        {
+            var ser = new Mock<IRobustSerializer>();
+            ser.Setup(p => p.CanSerialize(It.IsAny<Type>())).Returns(true);
+
+            var obj = new AccessTarget();
+            var session = new Mock<IViewVariablesSession>();
+            session.SetupGet(p => p.Object).Returns(obj);
+            session.SetupGet(p => p.ObjectType).Returns(typeof(AccessTarget));
+            session.SetupGet(p => p.RobustSerializer).Returns(ser.Object);
+
+            var trait = new ViewVariablesTraitMembers(session.Object, new Mock<ISawmill>().Object);
+            var blob = (ViewVariablesBlobMembers) trait.DataRequest(new ViewVariablesRequestMembers())!;
+
+            foreach (var member in blob.MemberGroups[0].groupMembers)
+            {
+                var selector = new ViewVariablesMemberSelector(member.PropertyIndex);
+                Assert.That(trait.TryModifyProperty(new object[] { selector }, 5), Is.EqualTo(member.Editable), member.Name);
+            }
+
+            Assert.That(obj.ReadOnlyProperty, Is.Zero);
+            Assert.That(obj.ReadOnlyField, Is.Zero);
+            Assert.That(obj.WritableProperty, Is.EqualTo(5));
+            Assert.That(obj.WritableField, Is.EqualTo(5));
+        }
+        // DS14-end
+
 #pragma warning disable 649
+        // DS14-start
+        private sealed class AccessTarget
+        {
+            [ViewVariables] public int ReadOnlyProperty { get; set; }
+            [ViewVariables] public int ReadOnlyField;
+            [ViewVariables(VVAccess.ReadWrite)] public int WritableProperty { get; set; }
+            [ViewVariables(VVAccess.ReadWrite)] public int WritableField;
+        }
+        // DS14-end
+
         [Virtual]
         private class A
         {

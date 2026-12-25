@@ -112,6 +112,7 @@ namespace Robust.Server.Scripting
 
             var instance = new ScriptInstance(_reflectionManager, _dependencyCollection);
             instances.Add(message.ScriptSession, instance);
+            _sawmill.Info($"{session} ({session.UserId}) opened a scripting session"); // DS14
 
             reply.WasAccepted = true;
             _netManager.ServerSendMessage(reply, message.MsgChannel);
@@ -175,6 +176,8 @@ namespace Robust.Server.Scripting
 
                 instance.InputBuffer.Clear();
             }
+
+            _sawmill.Info($"{session} ({session.UserId}) executed script: {code}"); // DS14
 
             Script newScript;
 
